@@ -26,6 +26,26 @@ Each cell shows the median test ROC-AUC across ten feature sets with XGBoost. Fo
 
 Each point is one of 31 handcrafted feature sets with XGBoost. The same detectors are evaluated in both panels. The dashed line marks equal test and control ROC-AUC. The relationship is strongest when real photographs are resized before JPEG compression. [Source data](../results/processing-control.csv).
 
+## Faces in the central DeepFakeFace crop
+
+The central 256 × 256 crop ignores face position. YuNet located the faces in the original test images.
+
+| Inside the crop | Real | Synthetic |
+| --- | ---: | ---: |
+| Whole face (at least 95% of its box) | 23.3% | 6.8% |
+| At least half of the face | 61.9% | 54.0% |
+| None of the detected faces | 15.9% | 13.1% |
+
+The first two rows refer to the largest face. No face was found in 0.6% of the real and 1.5% of the synthetic images.
+
+| Branch | Median ROC-AUC, at least half of the face | Median ROC-AUC, no face | `ml6_hybrid` with XGBoost, no face |
+| --- | ---: | ---: | ---: |
+| Text-to-image | 0.877 | 0.818 | 1.0000 |
+| Inpainting | 0.855 | 0.824 | 1.0000 |
+| Face swap | 0.877 | 0.849 | 0.9999 |
+
+Face swapping alters only the face region, so a crop without a face contains no synthetic pixels. `ml6_hybrid` with XGBoost still separates these crops from real ones, which is consistent with reliance on processing differences. Pooled over the three branches, the median without a face is lower by 0.073 (95% confidence interval 0.046–0.093). The face detector makes occasional errors, and its output was not corrected by hand. [Face boxes](../results/face-coverage.csv) and [ROC-AUC values](../results/face-subsets.csv).
+
 ## Neural detectors on two test sets
 
 ![Fourteen measurements across eight model variants. DINOv2 with XGBoost scores 0.9820 on FFHQ / StyleGAN and 0.9342 on DeepFakeFace.](assets/neural.en.png)
@@ -40,6 +60,8 @@ Regenerate these three figures with `python analysis/plot_experiments.py --lang 
 - **File controls.** Three negative-control runs. The shuffled-label column summarizes the recorded permutations for each feature and head.
 - **Source control.** Test ROC-AUC for distinguishing two real image sources with nine XGBoost configurations. This measures source identifiability.
 - **Processing control.** Test and control AUC for 31 handcrafted-feature configurations plus four frozen-backbone/head combinations. The control compares two versions of the same real photographs using recompression alone or resize followed by recompression.
+- **Face coverage.** One row per DeepFakeFace test image. `index` is the position in the sorted list of original files for that source, `coverage` is the share of the largest face box inside the crop, and `max_coverage` is the highest share among all detected faces. `strict_outside` is 1 when every face stays outside the crop at a detector threshold of 0.5 and no face is found in the crop itself.
+- **Face subsets.** Test ROC-AUC for each configuration by manipulation branch (`all` pools the three) and crop group: `face` (at least half of the largest face), `no_face` (every detected face outside the crop) and `no_face_strict` (selected by `strict_outside`).
 - **Neural baselines.** Fourteen full holdout results with the logged backbone, head, seed and test count. [Model and training settings](models.en.md).
 - **Generator transfer.** A four-by-four train/test generator matrix for each of ten feature pipelines using XGBoost. The diagonal gives within-generator results. The off-diagonal cells measure transfer to another generator on its test split. Scores in this export follow the four-decimal precision of the evaluation output.
 

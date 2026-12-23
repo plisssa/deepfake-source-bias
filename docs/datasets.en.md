@@ -45,6 +45,14 @@ The normalization uses a central 256-pixel crop, a common JPEG encoder at qualit
 
 To run F, train the detectors first with `python -m scripts.run_benchmark data=dm_only cv=holdout seed=42`. The 31 handcrafted configurations also include XGBoost runs with `grad1_r256`, `grad2_r256`, `grad4_r256`, `tex4_r256`, `tex5_r256` and `tex6_r256`. Run each with `scripts.run_pipeline` to include them in the control. The command `python -m scripts.processing_control data=dm_only cv=holdout` loads the tracked models and uses the original real images to simulate resize and JPEG processing.
 
+`scripts/face_coverage.py` measures how much of the face falls inside the central crop and compares ROC-AUC with and without a face. It needs the extracted DeepFakeFace images, the trained main grid and `face_detection_yunet_2023mar.onnx` from [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet). `stats_report` collects the test predictions. The tables were produced with OpenCV 5.0.
+
+```sh
+python -m scripts.stats_report data=dm_only cv=holdout
+python -m scripts.face_coverage detect --model face_detection_yunet_2023mar.onnx
+python -m scripts.face_coverage compare
+```
+
 ## G · Generator comparisons
 
 The paired v2 protocol starts from 3,000 FFHQ images from 140k test/real. Every original has a Stable Diffusion 1.5 VAE reconstruction, an img2img regeneration and an inpainting variant with the original background. The StyleGAN comparison uses 3,000 independently generated images from 140k test/fake. The preparation code applies a common output path and equalizes JPEG history.

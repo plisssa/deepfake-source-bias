@@ -45,6 +45,14 @@ python -m scripts.run_logo pipeline=col2 model=xgboost seed=42
 
 Для F обучите основную матрицу командой `python -m scripts.run_benchmark data=dm_only cv=holdout seed=42`. Чтобы получить все 31 конфигурацию с XGBoost, дополнительно запустите `scripts.run_pipeline` для `grad1_r256`, `grad2_r256`, `grad4_r256`, `tex4_r256`, `tex5_r256` и `tex6_r256` с `data=dm_only model=xgboost`. Затем выполните `python -m scripts.processing_control data=dm_only cv=holdout`. Скрипт загрузит обученные модели и оценит их на реальных фотографиях после изменения размера и JPEG-сжатия.
 
+Долю лица в центральном фрагменте и ROC-AUC на фрагментах с лицом и без него считает `scripts/face_coverage.py`. Нужны распакованный DeepFakeFace, обученная основная матрица и файл `face_detection_yunet_2023mar.onnx` из [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet). Команда `stats_report` собирает предсказания на тестовой части. Таблицы получены с OpenCV 5.0.
+
+```sh
+python -m scripts.stats_report data=dm_only cv=holdout
+python -m scripts.face_coverage detect --model face_detection_yunet_2023mar.onnx
+python -m scripts.face_coverage compare
+```
+
 ## Условие G. Сравнение генераторов
 
 Парная выборка v2 построена на 3000 реальных фотографиях FFHQ из `test/real`. Для каждой фотографии получены три версии средствами Stable Diffusion 1.5 — реконструкция автокодировщиком, преобразование всего изображения и дорисовка области лица с возвратом исходного фона. Для отдельного сравнения использованы 3000 независимых изображений StyleGAN из `test/fake`. При подготовке классов уравнивается история JPEG-сжатия и применяется общая завершающая обработка.
