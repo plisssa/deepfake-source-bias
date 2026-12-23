@@ -67,3 +67,14 @@ python -m scripts.run_pairs_matrix pipeline=col2 model=xgboost seed=42 +pairs.ve
 ```
 
 Originals and their SD variants share a source-group split of 2,113/461/426. The independent StyleGAN images split into 2,118/443/439. The other benchmark configurations are `pairs_img2img`, `pairs_inpaint` and `pairs_stylegan`.
+
+## Confidence intervals and group comparisons
+
+Once the main grid is trained in every condition, `stats_report` collects the test predictions and `group_stats` uses them to compute confidence intervals for the medians and the significance of differences between feature groups. The second step does not need the images.
+
+```sh
+for data in celeba_vs_140k ctrl_resample gan_only dm_only pairs_vae pairs_img2img pairs_inpaint pairs_stylegan; do
+  python -m scripts.stats_report data=$data cv=holdout
+done
+python -m scripts.group_stats
+```

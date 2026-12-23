@@ -14,6 +14,23 @@ The comparison unit is one feature extractor and one classifier. Each primary gr
 | F | DeepFakeFace test vs. a processing-only comparison on real images | Pearson r = 0.9770 between test and bicubic resize + JPEG control AUC across 31 feature configurations with XGBoost | [Processing control](../results/processing-control.csv) |
 | G | FFHQ originals and SD-derived images, with a separate StyleGAN comparison | Median AUC 0.8842 (VAE), 0.8801 (img2img), 0.7985 (inpaint), 0.7505 (StyleGAN) | [Feature benchmark](../results/feature-benchmark.csv), [transfer matrix](../results/generator-transfer.csv) |
 
+## Differences between feature groups
+
+The medians were recomputed on 5,000 bootstrap resamples of the test split. The models were not retrained, so the intervals do not cover variation between training runs.
+
+| Condition | Median ROC-AUC | 95% confidence interval | Frequency features | Color features |
+| --- | ---: | ---: | ---: | ---: |
+| A | 0.9996 | 0.9995–0.9998 | 1.000 | 0.991 |
+| C | 0.9844 | 0.979–0.988 | 1.000 | 0.835 |
+| D | 0.7837 | 0.776–0.793 | 0.731 | 0.835 |
+| DeepFakeFace test | 0.8554 | 0.845–0.862 | 0.907 | 0.738 |
+| G, VAE reconstruction | 0.8842 | 0.864–0.901 | 0.998 | 0.679 |
+| G, img2img | 0.8801 | 0.869–0.904 | 0.999 | 0.714 |
+| G, inpainting | 0.7985 | 0.785–0.820 | 0.823 | 0.736 |
+| G, StyleGAN | 0.7505 | 0.734–0.771 | 0.720 | 0.776 |
+
+Frequency features score significantly higher than color features on all three Stable Diffusion variants and significantly lower on StyleGAN (Holm correction over 21 group comparisons). The sign of this difference holds when any single feature set is dropped, except for inpainting without `col1`. On StyleGAN the frequency group has the lowest median, but only the combined and color groups are significantly higher. [Group medians](../results/group-medians.csv) and [pairwise differences](../results/group-differences.csv).
+
 ## Transfer across generators
 
 ![Train–test matrix for four generators. Median ROC-AUC is 0.538 for VAE to StyleGAN and 0.624 in the reverse direction.](assets/transfer.en.png)
@@ -57,6 +74,8 @@ Regenerate these three figures with `python analysis/plot_experiments.py --lang 
 ## Reading the CSV files
 
 - **Feature benchmark.** One row per condition, feature and classifier. The 600 rows cover eight primary grids: A, C, D, the DeepFakeFace test (tagged `F-test`) and the four G arms. The named conditions B and E are separate controls. The export retains only completed holdout measurements. Each score was checked against its source tracking record.
+- **Group medians.** One row per feature group and condition (`all` covers the 75 configurations) with a 95% confidence interval. `resampling` is `class` when images were drawn within each class and `frame` when each original was drawn together with its synthetic version. The `ela` set forms its own group.
+- **Group differences.** Difference between the medians of two groups in one condition. `p_holm` is Holm-corrected over 21 comparisons.
 - **File controls.** Three negative-control runs. The shuffled-label column summarizes the recorded permutations for each feature and head.
 - **Source control.** Test ROC-AUC for distinguishing two real image sources with nine XGBoost configurations. This measures source identifiability.
 - **Processing control.** Test and control AUC for 31 handcrafted-feature configurations plus four frozen-backbone/head combinations. The control compares two versions of the same real photographs using recompression alone or resize followed by recompression.

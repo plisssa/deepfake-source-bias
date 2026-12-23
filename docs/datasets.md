@@ -67,3 +67,14 @@ python -m scripts.run_pairs_matrix pipeline=col2 model=xgboost seed=42 +pairs.ve
 ```
 
 Исходная фотография и три её производные попадают в одну часть выборки. Для обучения, валидации и теста выбрано соответственно 2113, 461 и 426 исходников. У независимых изображений StyleGAN распределение составляет 2118, 443 и 439. Кроме `pairs_vae`, доступны конфигурации `pairs_img2img`, `pairs_inpaint` и `pairs_stylegan`.
+
+## Доверительные интервалы и сравнение групп
+
+Когда основная матрица обучена во всех условиях, `stats_report` собирает предсказания на тестовой части, а `group_stats` рассчитывает по ним интервалы медиан и значимость различий между группами признаков. Изображения для второго шага не нужны.
+
+```sh
+for data in celeba_vs_140k ctrl_resample gan_only dm_only pairs_vae pairs_img2img pairs_inpaint pairs_stylegan; do
+  python -m scripts.stats_report data=$data cv=holdout
+done
+python -m scripts.group_stats
+```
